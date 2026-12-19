@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: heartlink-dz
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: reflex run --env prod --backend-host 0.0.0.0 --frontend-port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
