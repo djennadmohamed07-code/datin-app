@@ -255,6 +255,11 @@ class AppState(rx.State):
             self.status = f"تعذر تحميل المطابقات: {exc}"
 
     @rx.event
+    def show_matches(self):
+        self.tab = "matches"
+        self.load_matches()
+
+    @rx.event
     def open_chat(self, match_id: str):
         self.selected_match_id = match_id
         self.tab = "messages"
@@ -332,7 +337,7 @@ def profile_card(profile: dict):
                 align="center", width="100%",
             ),
             rx.text(profile["bio"], color="#cbd5e1", line_height="1.8", width="100%"),
-            rx.text("الحسابات التجريبية للعرض فقط", color="#94a3b8", font_size="11px") if is_demo else rx.text(""),
+            rx.cond(is_demo, rx.text("الحساب التجريبي للعرض فقط", color="#94a3b8", font_size="11px"), rx.text("")),
             rx.hstack(
                 rx.button("تخطي", on_click=AppState.skip_profile(profile["id"]), variant="outline", color_scheme="gray", flex="1"),
                 rx.button("إعجاب ♥", on_click=AppState.like_profile(profile["id"], is_demo), color_scheme="pink", flex="1"),
@@ -407,7 +412,7 @@ def main_app():
         rx.text("تعارف جزائري • تواصل باحترام", color="#94a3b8", font_size="13px"),
         rx.hstack(
             rx.button("اكتشف", on_click=AppState.set_tab("discover"), color_scheme="pink", variant=rx.cond(AppState.tab == "discover", "solid", "outline")),
-            rx.button("مطابقاتي", on_click=AppState.load_matches, color_scheme="pink", variant="outline"),
+            rx.button("مطابقاتي", on_click=AppState.show_matches, color_scheme="pink", variant=rx.cond(AppState.tab == "matches", "solid", "outline")),
             rx.button("الرسائل", on_click=AppState.set_tab("messages"), color_scheme="pink", variant="outline"),
             width="100%", wrap="wrap",
         ),
