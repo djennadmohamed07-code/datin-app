@@ -39,6 +39,14 @@ class AppState(rx.State):
     busy: bool = False
     tab: str = "discover"
 
+    @rx.event
+    def set_tab(self, value: str):
+        self.tab = value if value in {"discover", "matches", "messages"} else "discover"
+        if self.tab == "discover":
+            self.load_discover()
+        elif self.tab == "matches":
+            self.load_matches()
+
     def set_email(self, value: str):
         self.email = value.strip()
 
