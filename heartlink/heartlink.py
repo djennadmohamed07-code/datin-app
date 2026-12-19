@@ -1,9 +1,34 @@
 import os
 from datetime import date
-from typing import Any
+from typing import Any, TypedDict
 
 import reflex as rx
 from supabase import Client, create_client
+
+
+class Profile(TypedDict):
+    id: str
+    display_name: str
+    birth_date: str
+    bio: str
+    city: str
+    gender: str
+    interested_in: list[str] | str
+    is_demo: bool
+
+
+class Match(TypedDict):
+    id: str
+    person_id: str
+    display_name: str
+    city: str
+
+
+class Message(TypedDict):
+    id: str
+    sender_id: str
+    body: str
+    created_at: str
 
 
 def supabase_client(access_token: str | None = None, refresh_token: str | None = None) -> Client:
@@ -30,9 +55,9 @@ class AppState(rx.State):
     refresh_token: str = ""
     user_id: str = ""
     current_profile: dict[str, Any] = {}
-    profiles: list[dict[str, Any]] = []
-    matches: list[dict[str, Any]] = []
-    messages: list[dict[str, Any]] = []
+    profiles: list[Profile] = []
+    matches: list[Match] = []
+    messages: list[Message] = []
     selected_match_id: str = ""
     message_text: str = ""
     status: str = ""
@@ -325,7 +350,7 @@ def field(label: str, component):
     )
 
 
-def profile_card(profile: dict):
+def profile_card(profile: Profile):
     is_demo = profile["is_demo"]
     return rx.box(
         rx.vstack(
